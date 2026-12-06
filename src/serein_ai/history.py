@@ -765,6 +765,25 @@ class HistoryStore:
         ).fetchone()
         return int(text_row["n"] if text_row else 0), int(media_row["n"] if media_row else 0)
 
+    async def list_media(self, group_id: str, limit: int = 100) -> list[StoredMedia]:
+        rows = await (
+            await self.db.execute(
+                """
+                SELECT * FROM media
+                WHERE group_id = ?
+                ORDER BY ts DESC, id DESC LIMIT ?
+                """,
+                (group_id, max(1, min(int(limit), 200))),
+            )
+        ).fetchall()
+        return [_row_to_media(row) for row in rows]
+
+    async def get_media(self, media_id: int) -> StoredMedia | None:
+        row = await (
+            await self.db.execute("SELECT * FROM media WHERE id = ?", (int(media_id),))
+        ).fetchone()
+        return _row_to_media(row) if row else None
+
     async def mark_media_quoted(self, group_id: str, media_id: int) -> None:
         await self.db.execute(
             "UPDATE media SET quoted_at = ? WHERE group_id = ? AND id = ?",

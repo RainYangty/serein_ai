@@ -277,6 +277,8 @@ class Settings(BaseSettings):
     enable_status_server: bool = True
     status_host: str = "127.0.0.1"
     status_port: int = 8787
+    # Optional bearer token for the read-only web dashboard.
+    status_token: str = ""
 
     @field_validator(
         "qq_owner_openids",

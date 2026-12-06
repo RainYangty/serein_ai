@@ -42,3 +42,33 @@ def test_health_and_status(tmp_path):
     data = client.get("/status").json()
     assert data["started"] is True
     assert data["config"]["adapter"] == "mock"
+
+
+def test_dashboard_page_and_overview(tmp_path):
+    settings = Settings(
+        qq_adapter="mock",
+        llm_backend="mock",
+        database_path=str(tmp_path / "x.db"),
+        enable_status_server=False,
+    )
+    client = TestClient(create_status_app(FakeEngine(), settings))
+    page = client.get("/")
+    assert page.status_code == 200
+    assert "Serein AI" in page.text
+    data = client.get("/api/overview").json()
+    assert data["groups"] == []
+    assert data["config"]["adapter"] == "mock"
+
+
+def test_dashboard_token(tmp_path):
+    settings = Settings(
+        qq_adapter="mock",
+        llm_backend="mock",
+        database_path=str(tmp_path / "x.db"),
+        enable_status_server=False,
+        status_token="secret",
+    )
+    client = TestClient(create_status_app(FakeEngine(), settings))
+    assert client.get("/api/overview").status_code == 401
+    response = client.get("/api/overview", headers={"Authorization": "Bearer secret"})
+    assert response.status_code == 200

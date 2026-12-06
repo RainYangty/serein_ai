@@ -14,6 +14,7 @@
 - Add CI, security policy and contribution guide.
 - License changed from MIT to AGPL-3.0-or-later.
 - Add randomized comeback lines and 60s mute for insults directed at the bot; real @ mentions use the QQ markdown text-chain format.
+- Add a local read-only web dashboard for groups, recent messages, stickers and runtime status.
 
 ## 0.2.0
 
