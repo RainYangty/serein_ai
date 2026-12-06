@@ -133,6 +133,29 @@ async def test_pure_chat_stores_history_and_replies_only_on_mention(settings):
 
 
 @pytest.mark.asyncio
+async def test_pure_chat_includes_fetched_web_text(settings):
+    settings.pure_chat = True
+    settings.web_fetch_enabled = True
+    store, llm, adapter, engine = await build_engine(settings, grant=False, full_mode=False)
+    try:
+
+        async def fake_fetch(url: str):
+            assert url == "https://example.com/a"
+            return "URL: https://example.com/a\n标题: 示例\n正文:\n网页里的正文"
+
+        engine.web_fetcher.fetch = fake_fetch  # type: ignore[method-assign]
+        await engine.handle_message(mention("看看 https://example.com/a 说了什么"))
+        assert await wait_for(lambda: llm.backend.calls == 1)
+        prompt = "\n".join(m["content"] for m in llm.backend.last_messages)
+        assert "【网页内容】" in prompt
+        assert "网页里的正文" in prompt
+    finally:
+        await engine.stop()
+        await llm.close()
+        await store.close()
+
+
+@pytest.mark.asyncio
 async def test_insult_mutes_member_but_not_admin(settings):
     settings.pure_chat = True
     store, llm, adapter, engine = await build_engine(settings, grant=False, full_mode=False)

@@ -191,6 +191,11 @@ class Settings(BaseSettings):
     # Mute someone briefly when they insult the bot in an @ message.
     insult_mute_enabled: bool = True
     insult_mute_seconds: int = 60
+    # Fetch public URLs mentioned in an @ message and give the page text to
+    # the model.  Private/loopback URLs are refused.
+    web_fetch_enabled: bool = True
+    web_fetch_max_chars: int = 6000
+    web_fetch_timeout_seconds: int = 10
     # Randomly replay a past member message verbatim (no prefix/comment).
     replay_enabled: bool = False
     replay_min_minutes: int = 45
@@ -560,6 +565,7 @@ class Settings(BaseSettings):
             "pure_chat_history": self.pure_chat_history,
             "insult_mute_enabled": self.insult_mute_enabled,
             "insult_mute_seconds": self.insult_mute_seconds,
+            "web_fetch_enabled": self.web_fetch_enabled,
             "replay_enabled": self.replay_enabled,
             "media_ttl_days": self.media_ttl_days,
             "retrieval_enabled": self.retrieval_enabled,

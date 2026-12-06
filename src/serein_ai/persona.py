@@ -99,8 +99,9 @@ def build_pure_chat_messages(
     recent: list[StoredMessage],
     now_text: str,
     history_limit: int = 20,
+    web_context: str = "",
 ) -> list[dict[str, str]]:
-    """Pure-chat prompt: persona + recent group history + current @ message."""
+    """Pure-chat prompt: persona + recent history + optional web page text."""
     system = (
         persona
         + f"\n\n【当前时间】{now_text}（{settings.timezone}）"
@@ -108,6 +109,11 @@ def build_pure_chat_messages(
         "只回复当前 @ 你的这条消息；像群友一样自然、简短，"
         "不要提“历史记录/数据库/检索/关键词”，不要输出分析过程或 <think>。"
         "当前时间已经明确提供：有人问现在几点/今天几号，直接用上面的时间回答。"
+        + (
+            "如果提供了【网页内容】，优先依据网页正文回答，不要编造网页里没有的信息。"
+            if web_context
+            else ""
+        )
     )
     history = _format_history(
         recent,
@@ -116,8 +122,10 @@ def build_pure_chat_messages(
         with_time=True,
         tz_name=settings.timezone,
     )
+    web_block = f"【网页内容】\n{web_context}\n\n" if web_context else ""
     user = (
         f"【最近群聊】\n{history}\n\n"
+        f"{web_block}"
         f"【时间】{now_text}\n"
         f"【现在 @ 你的消息】{message.nickname}：{message.content.strip()}\n"
         "【你的回复】"

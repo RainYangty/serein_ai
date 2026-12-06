@@ -177,6 +177,25 @@ MEDIA_TTL_DAYS=7
 
 完整模式（`PURE_CHAT=false`）下才会启用授权、随机冒泡、话题接话等旧功能。
 
+## 网页内容
+
+被 @ 的消息里带公网 URL 时，机器人会抓取网页正文，作为上下文交给模型：
+
+```text
+@Serein 看看 https://example.com/article 说了什么
+```
+
+- 只抓取 `http/https` 公网地址，拒绝 localhost、内网 IP、file:// 等；
+- 只取 `text/html` / `text/plain`，最多约 1MB，正文截断到 6000 字；
+- 不执行 JavaScript，纯前端渲染页面可能抓不到；
+- 抓取超时默认 10 秒。
+
+```dotenv
+WEB_FETCH_ENABLED=true
+WEB_FETCH_MAX_CHARS=6000
+WEB_FETCH_TIMEOUT_SECONDS=10
+```
+
 ## 网页查看
 
 服务启动后打开：

@@ -62,6 +62,7 @@ from .utils import (
     safe_quote,
     strip_mentions,
 )
+from .web import WebFetcher, extract_urls
 
 log = get_logger("engine")
 
@@ -174,6 +175,10 @@ class ChatEngine:
         self._cleanup_task: asyncio.Task | None = None
         self._roulette: dict[str, dict[str, int]] = {}
         self.media_dir = Path(settings.data_dir).expanduser() / "media"
+        self.web_fetcher = WebFetcher(
+            timeout=settings.web_fetch_timeout_seconds,
+            max_chars=settings.web_fetch_max_chars,
+        )
         self._stop = asyncio.Event()
         self._busy: dict[str, int] = {}
         self._reply_tasks: set[asyncio.Task] = set()
@@ -1057,6 +1062,11 @@ class ChatEngine:
             else:
                 recent = await self.store.recent_messages(group.group_id)
             history = [m for m in recent if m.message_id != message.message_id]
+            web_context = ""
+            if self.settings.web_fetch_enabled:
+                urls = extract_urls(message.content)
+                if urls:
+                    web_context = await self.web_fetcher.fetch(urls[0]) or ""
             messages = build_pure_chat_messages(
                 self.settings,
                 self.persona,
@@ -1064,6 +1074,7 @@ class ChatEngine:
                 history,
                 local_now(self.settings.timezone).strftime("%Y-%m-%d %H:%M"),
                 history_limit=self.settings.pure_chat_history,
+                web_context=web_context,
             )
             result = await self.llm.chat(
                 messages,
