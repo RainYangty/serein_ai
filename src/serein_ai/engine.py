@@ -78,6 +78,12 @@ ROULETTE_LINES = [
 ]
 ROULETTE_FIRE = "英雄们的故事......有喜剧，便也会有悲剧。舍弃了荣耀，@{nickname}......"
 
+INSULT_COMEBACKS = [
+    "就你聪明，{at}",
+    "哼，禁言 {seconds} 秒喵。",
+    "哇你好聪明啊{at}",
+]
+
 
 def roulette_action(text: str) -> str | None:
     """Detect @-message game triggers, e.g. '@Serein 轮盘赌' / '开枪'."""
@@ -88,6 +94,29 @@ def roulette_action(text: str) -> str | None:
     if "开枪" in cleaned or "扣动扳机" in cleaned:
         return "fire"
     return None
+
+
+_INSULT_WORDS = (
+    "你好笨",
+    "笨蛋",
+    "笨死",
+    "傻逼",
+    "煞笔",
+    "智障",
+    "弱智",
+    "脑残",
+    "废物",
+    "垃圾",
+    "蠢",
+    "傻",
+    "笨",
+)
+
+
+def is_insult(text: str) -> bool:
+    cleaned = strip_mentions(text or "").strip()
+    cleaned = re.sub(r"^@\S+\s*", "", cleaned)
+    return any(word in cleaned for word in _INSULT_WORDS)
 
 
 class Deduper:
@@ -161,6 +190,8 @@ class ChatEngine:
             "replays": 0,
             "media_replays": 0,
             "roulette": 0,
+            "insults": 0,
+            "mutes": 0,
             "replies": 0,
             "history_reuse": 0,
             "errors": 0,
@@ -294,6 +325,9 @@ class ChatEngine:
                 if action == "fire":
                     await self._roulette_fire(message, group)
                     return "inline"
+            if message.is_at and self.settings.insult_mute_enabled and is_insult(message.content):
+                await self._handle_insult(message, group)
+                return "inline"
             return await self._handle_pure_chat(message, group)
 
         command = parse_command(message.content, self.settings.admin_prefix)
@@ -773,6 +807,66 @@ class ChatEngine:
         if self.settings.random_quote_style == "quote":
             return f"「{safe_quote(old.content, 80)}」"
         return f"喵……突然翻到 {old.nickname} 之前说：「{safe_quote(old.content, 80)}」"
+
+    async def _handle_insult(self, message: ChatMessage, group: GroupState) -> None:
+        stored = await self.store.add_message(
+            group_id=message.group_id,
+            platform=message.platform,
+            message_id=message.message_id,
+            user_id=message.user_id,
+            nickname=message.nickname,
+            content=message.content,
+            timestamp=message.timestamp,
+            is_bot=False,
+            role=message.role,
+            force=True,
+        )
+        if stored:
+            self.stats["stored"] += 1
+        self.stats["insults"] += 1
+        self._begin(group.group_id)
+        try:
+            template = self._rng.choice(INSULT_COMEBACKS)
+            plain = template.format(
+                at=f"@{message.nickname}",
+                seconds=self.settings.insult_mute_seconds,
+            )
+            markdown = template.replace("{at}", f'<qqbot-at-user id="{message.user_id}" />').format(
+                seconds=self.settings.insult_mute_seconds
+            )
+            note = ""
+            if is_group_admin(message.role):
+                note = "\n（管理员无法被禁言）"
+            else:
+                result = await self.adapter.mute_member(
+                    group.group_id,
+                    message.user_id,
+                    self.settings.insult_mute_seconds,
+                )
+                if result.ok:
+                    self.stats["mutes"] += 1
+                else:
+                    note = "\n（禁言失败：需要机器人管理员权限）"
+            send = await self.adapter.send_markdown(
+                group.group_id,
+                markdown + note,
+                reply_to=message.message_id,
+                active=False,
+            )
+            if not send.ok:
+                fallback = await self._send(
+                    group,
+                    plain + note,
+                    reply_to=message.message_id,
+                    trigger=Trigger.MENTION,
+                )
+                if fallback.ok:
+                    await self._after_send(group, plain + note, fallback)
+                return
+            await self._after_send(group, plain + note, send)
+        finally:
+            self._end(group.group_id)
+            self.adapter.reply_finished()
 
     async def _store_media(self, message: ChatMessage) -> None:
         for attachment in message.media:

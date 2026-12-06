@@ -46,6 +46,16 @@ class BotAdapter(ABC):
         support it should return a failed SendResult with a clear error.
         """
 
+    async def send_markdown(
+        self,
+        group_id: str,
+        content: str,
+        reply_to: str | None = None,
+        active: bool = False,
+    ) -> SendResult:
+        """Send markdown (used for real @ mentions in QQ groups)."""
+        return await self.send_group(group_id, content, reply_to=reply_to, active=active)
+
     async def send_image(
         self,
         group_id: str,

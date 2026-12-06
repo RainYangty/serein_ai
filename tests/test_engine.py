@@ -133,6 +133,50 @@ async def test_pure_chat_stores_history_and_replies_only_on_mention(settings):
 
 
 @pytest.mark.asyncio
+async def test_insult_mutes_member_but_not_admin(settings):
+    settings.pure_chat = True
+    store, llm, adapter, engine = await build_engine(settings, grant=False, full_mode=False)
+    try:
+        member = ChatMessage(
+            platform="mock",
+            group_id="g1",
+            message_id="i1",
+            user_id="u1",
+            nickname="团子",
+            content="你好笨",
+            role="member",
+            is_at=True,
+            timestamp=time.time(),
+        )
+        await engine.handle_message(member)
+        assert await wait_for(lambda: bool(adapter.mutes))
+        assert adapter.mutes[-1]["seconds"] == 60
+        assert any(word in adapter.sent[-1]["text"] for word in ("就你聪明", "禁言", "你好聪明"))
+        assert llm.backend.calls == 0
+
+        admin = ChatMessage(
+            platform="mock",
+            group_id="g1",
+            message_id="i2",
+            user_id="u2",
+            nickname="群主",
+            content="你好笨",
+            role="owner",
+            is_at=True,
+            timestamp=time.time(),
+        )
+        before = len(adapter.mutes)
+        await engine.handle_message(admin)
+        assert await wait_for(lambda: len(adapter.sent) >= 2)
+        assert len(adapter.mutes) == before
+        assert "管理员" in adapter.sent[-1]["text"]
+    finally:
+        await engine.stop()
+        await llm.close()
+        await store.close()
+
+
+@pytest.mark.asyncio
 async def test_roulette_start_and_fire_mutes_shooter(settings):
     settings.pure_chat = True
     store, llm, adapter, engine = await build_engine(settings, grant=False, full_mode=False)

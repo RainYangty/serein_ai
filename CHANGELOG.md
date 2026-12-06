@@ -13,6 +13,7 @@
 - Strip QQ `<faceType=...>`/`<mface...>` markup and support unicode emoji in replies.
 - Add CI, security policy and contribution guide.
 - License changed from MIT to AGPL-3.0-or-later.
+- Add randomized comeback lines and 60s mute for insults directed at the bot; real @ mentions use the QQ markdown text-chain format.
 
 ## 0.2.0
 

@@ -419,6 +419,31 @@ class OfficialAdapter(BotAdapter):
         return time.time()
 
     # ------------------------------------------------------------------- sending
+    async def send_markdown(
+        self,
+        group_id: str,
+        content: str,
+        reply_to: str | None = None,
+        active: bool = False,
+    ) -> SendResult:
+        if active and group_id in self._active_disabled:
+            return SendResult(False, active=True, error="群管理员关闭了主动消息")
+        payload: dict[str, Any] = {
+            "msg_type": 2,
+            "markdown": {"content": content},
+        }
+        passive = bool(reply_to) and not active
+        if passive:
+            payload["msg_id"] = reply_to
+            payload["msg_seq"] = self._next_seq(group_id, str(reply_to))
+        try:
+            data = await self._request("POST", f"/v2/groups/{group_id}/messages", json=payload)
+            self.sent += 1
+            return SendResult(True, active=not passive, message_id=str(data.get("id") or ""))
+        except Exception as exc:
+            self.last_error = str(exc)
+            return SendResult(False, active=active, error=str(exc))
+
     async def send_image(
         self,
         group_id: str,

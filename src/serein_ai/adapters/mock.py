@@ -49,6 +49,24 @@ class MockAdapter(BotAdapter):
             print(f"\n🐾 小朵[{tag}] {text}\n")
         return SendResult(True, active=active, message_id=f"mock-bot-{len(self.sent)}")
 
+    async def send_markdown(
+        self,
+        group_id: str,
+        content: str,
+        reply_to: str | None = None,
+        active: bool = False,
+    ) -> SendResult:
+        record = {
+            "group_id": group_id,
+            "text": content,
+            "reply_to": reply_to,
+            "active": active,
+            "ts": time.time(),
+            "markdown": True,
+        }
+        self.sent.append(record)
+        return SendResult(True, active=active, message_id=f"mock-md-{len(self.sent)}")
+
     async def send_image(
         self,
         group_id: str,
