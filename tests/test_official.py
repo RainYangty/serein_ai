@@ -138,3 +138,26 @@ async def test_send_image_uploads_then_sends_media(tmp_path):
     assert calls[0][2]["file_type"] == 1
     assert calls[1][2]["msg_type"] == 7
     assert calls[1][2]["media"]["file_info"] == "file-info"
+
+
+def test_normalize_quoted_message():
+    a = adapter()
+    msg = a._normalize(
+        {
+            "id": "q1",
+            "author": {"member_openid": "u1", "username": "小明"},
+            "content": "你看这个",
+            "group_openid": "g1",
+            "message_type": 103,
+            "message_scene": {
+                "source": "default",
+                "ext": ["ref_msg_idx=REFIDX_abc=", "auth_token=xxx"],
+            },
+            "msg_elements": [{"content": "被引用的原消息"}],
+            "timestamp": "2026-07-21T12:00:00+08:00",
+        },
+        "GROUP_AT_MESSAGE_CREATE",
+    )
+    assert msg is not None
+    assert msg.content == "你看这个"
+    assert msg.quoted_content == "被引用的原消息"

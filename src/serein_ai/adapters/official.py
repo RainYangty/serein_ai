@@ -324,6 +324,19 @@ class OfficialAdapter(BotAdapter):
         if not group_id or not message_id:
             return None
         content = self._extract_content(data)
+        quoted_content = ""
+        scene_ext = (data.get("message_scene") or {}).get("ext") or []
+        is_quote = int(data.get("message_type") or 0) == 103 or any(
+            str(item).startswith("ref_msg_idx=") for item in scene_ext
+        )
+        if is_quote:
+            for element in data.get("msg_elements") or []:
+                value = str(element.get("content") or "").strip()
+                if value:
+                    quoted_content = value[:2000]
+                    break
+            if quoted_content and content.strip() == quoted_content:
+                content = ""
         mentions = data.get("mentions") or []
         at_me = event == "GROUP_AT_MESSAGE_CREATE"
         at_all = "<@all>" in content or any(
@@ -369,6 +382,7 @@ class OfficialAdapter(BotAdapter):
             nickname=nickname[:40],
             content=content,
             timestamp=ts,
+            quoted_content=quoted_content or None,
             is_bot=bool(author.get("bot")),
             is_at=bool(at_me),
             is_at_all=at_all,

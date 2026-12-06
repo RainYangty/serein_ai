@@ -123,9 +123,13 @@ def build_pure_chat_messages(
         tz_name=settings.timezone,
     )
     web_block = f"【网页内容】\n{web_context}\n\n" if web_context else ""
+    quote_block = (
+        f"【引用的消息】{message.quoted_content.strip()}\n\n" if message.quoted_content else ""
+    )
     user = (
         f"【最近群聊】\n{history}\n\n"
         f"{web_block}"
+        f"{quote_block}"
         f"【时间】{now_text}\n"
         f"【现在 @ 你的消息】{message.nickname}：{message.content.strip()}\n"
         "【你的回复】"

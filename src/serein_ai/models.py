@@ -41,6 +41,7 @@ class ChatMessage:
     role: str = "member"
     event_type: str = "message"
     reply_to: str | None = None
+    quoted_content: str | None = None
     media: list[MediaAttachment] = field(default_factory=list)
     raw: dict[str, Any] = field(default_factory=dict)
 

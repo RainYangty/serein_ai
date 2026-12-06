@@ -68,6 +68,22 @@ def test_small_talk_detection():
     assert not is_small_talk("你好，周末去哪家猫咖比较好？")
 
 
+def test_pure_chat_prompt_includes_quote():
+    settings = Settings(qq_adapter="mock", llm_backend="mock", _env_file=None)
+    message = ChatMessage(
+        platform="mock",
+        group_id="g",
+        message_id="m1",
+        user_id="u1",
+        nickname="阿岚",
+        content="你看这个",
+        is_at=True,
+        quoted_content="原来的消息",
+    )
+    messages = build_pure_chat_messages(settings, "你是猫娘。", message, [], "2026-12-06 18:00")
+    assert "【引用的消息】原来的消息" in messages[1]["content"]
+
+
 def test_sanitize_reply_keeps_unicode_emoji():
     assert "😺" in sanitize_reply("好耶😺")
     assert "🐟" in sanitize_reply("给你小鱼干🐟")
