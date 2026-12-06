@@ -1,5 +1,11 @@
 # Serein AI / 小朵
 
+[![CI](https://github.com/RainYangty/serein_ai/actions/workflows/ci.yml/badge.svg)](https://github.com/RainYangty/serein_ai/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/github/license/RainYangty/serein_ai)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
+
+项目地址：<https://github.com/RainYangty/serein_ai>
+
 一个可以直接部署到 QQ 群里的聊天机器人接入层：QQ 官方机器人 / OneBot 负责收消息，SQLite 负责群记忆，**llama.cpp** 负责推理。模型不在这个进程里跑。
 
 当前默认是**纯聊天模式**：机器人把收到的群消息存进 SQLite，只在被 @ 时带最近上下文回复；不做关键词触发、检索、judge 或旧答案复用。
@@ -44,6 +50,9 @@ Serein 只做接入和编排，不包含模型推理代码。模型可以跑在�
 ## 快速开始
 
 ```bash
+git clone https://github.com/RainYangty/serein_ai.git
+cd serein_ai
+
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e '.[server]'

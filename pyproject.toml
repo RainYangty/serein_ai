@@ -44,6 +44,12 @@ all = ["fastapi>=0.115", "uvicorn[standard]>=0.30"]
 [project.scripts]
 serein = "serein_ai.__main__:main"
 
+[project.urls]
+Homepage = "https://github.com/RainYangty/serein_ai"
+Repository = "https://github.com/RainYangty/serein_ai"
+Issues = "https://github.com/RainYangty/serein_ai/issues"
+Changelog = "https://github.com/RainYangty/serein_ai/blob/main/CHANGELOG.md"
+
 [tool.setuptools]
 package-dir = { "" = "src" }
 
