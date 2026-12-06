@@ -1,0 +1,19 @@
+[Unit]
+Description=Serein AI QQ bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=__USER__
+WorkingDirectory=__PROJECT__
+EnvironmentFile=__PROJECT__/.env
+ExecStart=__PROJECT__/.venv/bin/python -m serein_ai run
+Restart=always
+RestartSec=5
+# Optional hardening; adjust if your model/data paths differ.
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

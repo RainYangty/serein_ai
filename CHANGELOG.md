@@ -1,0 +1,20 @@
+# Changelog
+
+## 0.3.0 — 2026-12-06
+
+- Default to `PURE_CHAT=true`: store all received group messages and reply only when mentioned.
+- Add current-time and per-message timestamps to the pure-chat prompt.
+- Add `@Serein 轮盘赌` / `@Serein 开枪` with fixed bullet slot, increasing conditional odds, and the 1/5 jam scene.
+- Add random replay of text and image/sticker attachments; type probability follows stored counts.
+- Store stickers in `data/media/` and expire them after `MEDIA_TTL_DAYS` (default 7).
+- Add `@Serein /new` to start a fresh session.
+- Add `/serein` admin commands for status, purge, silence, wake and help.
+- Add official QQ rich-media sending (`msg_type=7`), OneBot image sending, and mock media tests.
+- Strip QQ `<faceType=...>`/`<mface...>` markup and support unicode emoji in replies.
+- Add CI, security policy and contribution guide.
+
+## 0.2.0
+
+- Replace in-process MLX/Dory inference with an external llama.cpp backend.
+- Add Qwen3 presets, memory budget checks and llama-server lifecycle management.
+- Add QQ Official, OneBot and generic HTTP API adapters.

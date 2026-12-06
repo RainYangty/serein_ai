@@ -1,0 +1,42 @@
+# Secrets — never commit real credentials
+.env
+.env.*
+!.env.example
+
+# Runtime data (chat history, SQLite DB, downloaded stickers)
+data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+
+# Local model weights
+models/
+*.gguf
+
+# Local inference runtime / vendored binaries
+vendor/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Caches / logs
+.hf-cache/
+.pip-cache/
+*.log
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp

@@ -1,0 +1,27 @@
+Serein AI / 小朵
+=================
+
+Code in this repository is licensed under the MIT License (see LICENSE).
+
+Model weights are NOT included in this repository.
+
+Default model:
+  Qwen3-8B (GGUF), Copyright Qwen team / Alibaba Cloud.
+  Licensed under Apache-2.0.
+  https://huggingface.co/Qwen/Qwen3-8B-GGUF
+
+Optional presets:
+  Qwen3-14B, Qwen3.8-27B, Qwen3-4B, Copyright Qwen team / Alibaba Cloud.
+  Licensed under Apache-2.0.
+
+Inference runtime:
+  llama.cpp / llama-server, Copyright 2023-2026 The ggml authors.
+  Licensed under the MIT License.
+  https://github.com/ggml-org/llama.cpp
+
+QQ Official API documentation:
+  https://bot.q.qq.com/wiki/develop/api-v2/
+  Use of the QQ bot platform is subject to Tencent's terms.
+
+If you redistribute a quantized model or a derivative, keep the applicable
+license text and attribution notices with the weights.
