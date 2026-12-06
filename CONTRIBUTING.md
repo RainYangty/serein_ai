@@ -1,6 +1,7 @@
 # Contributing
 
-Thanks for helping improve Serein AI.
+Thanks for helping improve Serein AI. By submitting a contribution you agree
+that it may be distributed under the project license, AGPL-3.0-or-later.
 
 ## Development setup
 

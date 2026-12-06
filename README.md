@@ -1,7 +1,7 @@
 # Serein AI / 小朵
 
 [![CI](https://github.com/RainYangty/serein_ai/actions/workflows/ci.yml/badge.svg)](https://github.com/RainYangty/serein_ai/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/github/license/RainYangty/serein_ai)](LICENSE)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
 
 项目地址：<https://github.com/RainYangty/serein_ai>
@@ -277,6 +277,6 @@ tests/            pytest
 
 ## 许可与致谢
 
-代码使用 MIT License，见 [LICENSE](LICENSE)。模型权重不包含在本仓库中；默认 Qwen3-8B 及可选 Qwen 模型为 Apache-2.0，llama.cpp 为 MIT，详见 [NOTICE](NOTICE)。
+代码使用 **GNU Affero General Public License v3.0 or later（AGPL-3.0-or-later）**，见 [LICENSE](LICENSE)。如果你修改本项目后把它作为网络服务提供给用户，需要向这些用户提供对应源码。模型权重不包含在本仓库中；默认 Qwen3-8B 及可选 Qwen 模型为 Apache-2.0，llama.cpp 为 MIT，详见 [NOTICE](NOTICE)。
 
 贡献指南见 [CONTRIBUTING.md](CONTRIBUTING.md)。

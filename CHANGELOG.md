@@ -12,6 +12,7 @@
 - Add official QQ rich-media sending (`msg_type=7`), OneBot image sending, and mock media tests.
 - Strip QQ `<faceType=...>`/`<mface...>` markup and support unicode emoji in replies.
 - Add CI, security policy and contribution guide.
+- License changed from MIT to AGPL-3.0-or-later.
 
 ## 0.2.0
 
