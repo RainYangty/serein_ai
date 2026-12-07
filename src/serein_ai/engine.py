@@ -1302,10 +1302,12 @@ class ChatEngine:
             # The bullet slot is fixed at game start.  The only random check
             # now is whether the firing shot triggers the special jam scene.
             if self._rng.random() < 0.2:
-                await self._command_reply(message, "呀？卡壳了？")
+                await self._command_reply(message, "呀？卡壳了？", reply=False)
                 await asyncio.sleep(max(0, self.settings.roulette_jam_delay_seconds))
                 await self._command_reply(
-                    message, await self._roulette_mute_text(message, group, "没人躲得过审判")
+                    message,
+                    await self._roulette_mute_text(message, group, "没人躲得过审判"),
+                    reply=False,
                 )
                 return
             text = ROULETTE_FIRE.format(nickname=message.nickname)

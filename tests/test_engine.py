@@ -358,7 +358,9 @@ async def test_roulette_sixth_shot_can_jam_then_judge_and_mute(settings):
         engine._rng.random = lambda: 0.0
         await engine.handle_message(mention("开枪", mid="j1"))
         assert adapter.sent[-2]["text"] == "呀？卡壳了？"
+        assert adapter.sent[-2]["reply_to"] is None
         assert adapter.sent[-1]["text"].startswith("没人躲得过审判")
+        assert adapter.sent[-1]["reply_to"] is None
         assert adapter.mutes[-1]["seconds"] == 60
         assert "舍弃了荣耀" not in adapter.sent[-1]["text"]
     finally:
@@ -412,7 +414,9 @@ async def test_roulette_special_plot_can_trigger_on_early_bullet(settings):
         assert "1 / 6" in adapter.sent[-1]["text"]
         await engine.handle_message(mention("开枪", mid="e2"))
         assert adapter.sent[-2]["text"] == "呀？卡壳了？"
+        assert adapter.sent[-2]["reply_to"] is None
         assert adapter.sent[-1]["text"].startswith("没人躲得过审判")
+        assert adapter.sent[-1]["reply_to"] is None
         assert adapter.mutes[-1]["seconds"] == 60
     finally:
         await engine.stop()
