@@ -249,6 +249,7 @@ async def test_roulette_start_and_fire_mutes_shooter(settings):
         await engine.handle_message(start)
         assert await wait_for(lambda: bool(adapter.sent))
         assert "左轮手枪" in adapter.sent[0]["text"]
+        assert adapter.sent[0]["reply_to"] is None
 
         engine._rng.random = lambda: 0.99
         engine._roulette["g1"] = {"bullet": 1, "position": 0}
@@ -333,6 +334,7 @@ async def test_roulette_odds_follow_one_bullet_in_six_slots(settings):
         for idx, expected in enumerate(["1 / 6", "2 / 6", "3 / 6", "4 / 6", "5 / 6"]):
             await engine.handle_message(mention("开枪", mid=f"q{idx}"))
             assert expected in adapter.sent[-1]["text"]
+            assert adapter.sent[-1]["reply_to"] is None
             assert not adapter.mutes
 
         # sixth shot always fires; force the non-jam branch.
@@ -374,6 +376,7 @@ async def test_roulette_forgot_bullet_ends_with_miracle(settings):
         engine._rng.random = lambda: 0.99
         await engine.handle_message(mention("开枪", mid="m1"))
         assert adapter.sent[-1]["text"] == "难道奇迹真的存在？！（6/6）"
+        assert adapter.sent[-1]["reply_to"] is None
         assert not adapter.mutes
         assert "g1" not in engine._roulette
     finally:

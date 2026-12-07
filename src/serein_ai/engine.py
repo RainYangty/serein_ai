@@ -1285,7 +1285,7 @@ class ChatEngine:
         # normal shot (1-6) is safe and the sixth shot ends with the miracle.
         bullet = 7 if self._rng.random() < 0.1 else self._rng.randint(1, 6)
         self._roulette[group.group_id] = {"bullet": bullet, "position": 0}
-        await self._command_reply(message, ROULETTE_INTRO)
+        await self._command_reply(message, ROULETTE_INTRO, reply=False)
 
     async def _roulette_fire(self, message: ChatMessage, group: GroupState) -> None:
         state = self._roulette.get(group.group_id)
@@ -1315,14 +1315,14 @@ class ChatEngine:
             if state["bullet"] == 7:
                 self._roulette.pop(group.group_id, None)
                 self.stats["roulette"] += 1
-                await self._command_reply(message, "难道奇迹真的存在？！（6/6）")
+                await self._command_reply(message, "难道奇迹真的存在？！（6/6）", reply=False)
                 return
             # Should be unreachable for a valid 1-6 bullet, but never index
             # past the safe lines.
             self._roulette.pop(group.group_id, None)
-            await self._command_reply(message, "难道奇迹真的存在？！（6/6）")
+            await self._command_reply(message, "难道奇迹真的存在？！（6/6）", reply=False)
             return
-        await self._command_reply(message, ROULETTE_LINES[position - 1])
+        await self._command_reply(message, ROULETTE_LINES[position - 1], reply=False)
 
     async def _roulette_mute_text(self, message: ChatMessage, group: GroupState, text: str) -> str:
         if is_group_admin(message.role):
@@ -1338,10 +1338,15 @@ class ChatEngine:
             return text + "\n（禁言失败：需要给机器人管理员权限）"
         return text
 
-    async def _command_reply(self, message: ChatMessage, text: str) -> None:
+    async def _command_reply(self, message: ChatMessage, text: str, reply: bool = True) -> None:
         if not self.settings.admin_reply_to_commands:
             return
-        result = await self.adapter.send_group(message.group_id, text, reply_to=message.message_id)
+        result = await self.adapter.send_group(
+            message.group_id,
+            text,
+            reply_to=message.message_id if reply else None,
+            active=not reply,
+        )
         if not result.ok:
             log.warning("管理员指令回复失败: %s", result.error)
 
