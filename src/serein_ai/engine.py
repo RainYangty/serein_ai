@@ -1049,7 +1049,17 @@ class ChatEngine:
             self.adapter.reply_finished()
             return
         if self.limiter.is_silenced(group.group_id):
-            self.adapter.reply_finished()
+            self._begin(group.group_id)
+            try:
+                text = "我累了，半小时后再找我吧"
+                send = await self._send(
+                    group, text, reply_to=message.message_id, trigger=Trigger.MENTION
+                )
+                if send.ok:
+                    await self._after_send(group, text, send)
+            finally:
+                self._end(group.group_id)
+                self.adapter.reply_finished()
             return
         self._begin(group.group_id)
         self.stats["mentions"] += 1

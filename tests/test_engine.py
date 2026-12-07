@@ -133,6 +133,22 @@ async def test_pure_chat_stores_history_and_replies_only_on_mention(settings):
 
 
 @pytest.mark.asyncio
+async def test_silenced_pure_chat_replies_with_canned_line(settings):
+    settings.pure_chat = True
+    store, llm, adapter, engine = await build_engine(settings, grant=False, full_mode=False)
+    try:
+        engine.limiter.silence("g1", 30 * 60)
+        await engine.handle_message(mention("在吗", mid="s1"))
+        assert await wait_for(lambda: bool(adapter.sent))
+        assert adapter.sent[-1]["text"] == "我累了，半小时后再找我吧"
+        assert llm.backend.calls == 0
+    finally:
+        await engine.stop()
+        await llm.close()
+        await store.close()
+
+
+@pytest.mark.asyncio
 async def test_pure_chat_includes_fetched_web_text(settings):
     settings.pure_chat = True
     settings.web_fetch_enabled = True

@@ -18,6 +18,7 @@
 - Fetch public URL text mentioned in @ messages and inject it as model context.
 - Read QQ Official quoted-message payloads (`message_type=103` / `ref_msg_idx`) and include the quoted text in the prompt.
 - Roulette: add a 1/10 empty-chamber miracle, and delay the jam mute/judgment by `ROULETTE_JAM_DELAY_SECONDS`.
+- During `/serein 闭嘴`, @ messages get a fixed “我累了，半小时后再找我吧” reply without calling the model.
 
 ## 0.2.0
 
