@@ -125,12 +125,13 @@ class SereinApp:
             self._maintenance_window = window.label
             self._maintenance_since = time.time()
             log.info(
-                "进入定时维护 %s：暂停服务%s",
+                "进入定时维护 %s：保持 QQ 在线%s",
                 window.label,
                 "，卸载模型" if self.settings.maintenance_unload_model else "",
             )
             self.engine.set_maintenance(True, window.label, self._maintenance_since)
-            await self.engine.pause()
+            if not await self.engine.wait_idle(45.0):
+                log.warning("维护等待超时，仍有回复在生成；暂不卸载模型")
 
         if (
             self.settings.maintenance_disconnect_qq
@@ -177,7 +178,6 @@ class SereinApp:
             self._maintenance_adapter_closed = False
             log.info("维护结束：QQ 连接已恢复")
         if self.engine is not None:
-            self.engine.resume()
             self.engine.set_maintenance(False)
         self._maintenance_active = False
         self._maintenance_window = ""

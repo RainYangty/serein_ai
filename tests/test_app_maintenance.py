@@ -20,6 +20,10 @@ class FakeEngine:
         self.paused = True
         return True
 
+    async def wait_idle(self, timeout=45.0):
+        self.waited = True
+        return True
+
     def resume(self):
         self.paused = False
 
@@ -60,6 +64,7 @@ async def test_enter_and_exit_maintenance(tmp_path):
         database_path=str(tmp_path / "x.db"),
         enable_status_server=False,
         maintenance_enabled=True,
+        maintenance_disconnect_qq=False,
     )
     app = SereinApp(settings)
     app.engine = FakeEngine()
@@ -73,8 +78,8 @@ async def test_enter_and_exit_maintenance(tmp_path):
 
     await app.enter_maintenance(window)
     assert app.maintenance_active is True
-    assert app.engine.paused is True
-    assert app.adapter.closed is True
+    assert app.engine.paused is False
+    assert app.adapter.closed is False
     assert app.llm.closed is True
     assert app._maintenance_model_unloaded is True
 

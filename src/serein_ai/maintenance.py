@@ -5,7 +5,7 @@ The bot is online 24/7 by default.  This module implements the user-facing
 
 * every configured window starts ``lead_minutes`` early (default 5);
 * at the effective start the engine is paused, the QQ adapter is disconnected
-  and (optionally) the managed llama-server is stopped, releasing RAM/VRAM;
+  and (optionally) the MLX model is unloaded, releasing RAM/VRAM;
 * at the window end the model is reloaded and the QQ connection is restored.
 
 The process itself stays alive with a tiny status server.  That is deliberate:
@@ -95,7 +95,7 @@ class MaintenanceSchedule:
 
     def describe(self) -> str:
         return ", ".join(
-            f"{start.strftime('%H:%M')}-{end.strftime('%H:%M')}（提前 {self.lead_minutes} 分钟关闭）"
+            f"{start.strftime('%H:%M')}-{end.strftime('%H:%M')}（提前 {self.lead_minutes} 分钟进入）"
             for start, end in self.windows
         )
 

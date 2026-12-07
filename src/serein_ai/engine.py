@@ -236,6 +236,13 @@ class ChatEngine:
             return False
         return True
 
+    async def wait_idle(self, timeout: float = 45.0) -> bool:
+        """Wait for in-flight replies without pausing new message intake."""
+        end = time.monotonic() + max(0.0, timeout)
+        while self._busy and time.monotonic() < end:
+            await asyncio.sleep(0.1)
+        return not self._busy
+
     def resume(self) -> None:
         self._paused = False
         log.info("聊天引擎已恢复")
@@ -724,7 +731,7 @@ class ChatEngine:
                 continue
 
     async def _random_tick(self) -> None:
-        if self._paused or self.adapter.name == "api":
+        if self._paused or self.maintenance_info.get("active") or self.adapter.name == "api":
             return
         now = time.time()
         current = local_now(self.settings.timezone)
@@ -911,7 +918,7 @@ class ChatEngine:
                 continue
 
     async def _replay_tick(self) -> None:
-        if self._paused or self.adapter.name == "api":
+        if self._paused or self.maintenance_info.get("active") or self.adapter.name == "api":
             return
         now = time.time()
         current = local_now(self.settings.timezone)
@@ -1043,23 +1050,26 @@ class ChatEngine:
         self._spawn(self._reply_pure_chat(message))
         return "async"
 
+    async def _send_rest_reply(self, message: ChatMessage, group: GroupState) -> None:
+        self._begin(group.group_id)
+        try:
+            text = "我累了，半小时后再找我吧"
+            send = await self._send(
+                group, text, reply_to=message.message_id, trigger=Trigger.MENTION
+            )
+            if send.ok:
+                await self._after_send(group, text, send)
+        finally:
+            self._end(group.group_id)
+            self.adapter.reply_finished()
+
     async def _reply_pure_chat(self, message: ChatMessage) -> None:
         group = await self.store.get_group(message.group_id)
         if group is None:
             self.adapter.reply_finished()
             return
-        if self.limiter.is_silenced(group.group_id):
-            self._begin(group.group_id)
-            try:
-                text = "我累了，半小时后再找我吧"
-                send = await self._send(
-                    group, text, reply_to=message.message_id, trigger=Trigger.MENTION
-                )
-                if send.ok:
-                    await self._after_send(group, text, send)
-            finally:
-                self._end(group.group_id)
-                self.adapter.reply_finished()
+        if self.maintenance_info.get("active") or self.limiter.is_silenced(group.group_id):
+            await self._send_rest_reply(message, group)
             return
         self._begin(group.group_id)
         self.stats["mentions"] += 1

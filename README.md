@@ -23,6 +23,7 @@
 - **新对话**：`@Serein /new` 切到新会话，旧消息仍保留在数据库。
 - **被骂反击**：@ 机器人骂“笨/傻/蠢”等，随机回一句并尝试禁言 60 秒；群主/管理员不可禁言。
 - **只读网页**：`http://127.0.0.1:8787/` 查看群列表、最近消息、表情包和运行状态。
+- **定时维护**：维护窗口内保持 QQ 在线、卸载模型；@ 只回固定句，窗口结束自动恢复。
 - **速度日志**：每次生成输出 prompt/生成 tok/s；不输出 thinking。
 - **可替换模型**：llama.cpp、任意 OpenAI-compatible 服务、自定义 JSON API、离线 mock。
 
@@ -235,6 +236,36 @@ MODEL_MEMORY_LIMIT_GB=13
 | `qwen3-4b-q4km` | Qwen3-4B Q4_K_M | 轻量 | 16384 |
 
 `make doctor` 会用权重 + KV cache + 运行开销做预算估算；超过 `MODEL_MEMORY_LIMIT_GB` 会拒绝启动。
+
+## 定时维护
+
+默认窗口：
+
+```text
+09:00–09:30
+15:00–15:30
+21:00–21:30
+```
+
+提前 5 分钟进入。维护期间：
+
+- **不断开 QQ**（`MAINTENANCE_DISCONNECT_QQ=false`）；
+- 停止托管的 `llama-server`，释放显存；
+- 普通 @ 对话只回：
+  ```text
+  我累了，半小时后再找我吧
+  ```
+  不调用模型；
+- 管理员命令、轮盘赌等不依赖模型的玩法仍可用；
+- 窗口结束自动重新加载模型。
+
+```dotenv
+MAINTENANCE_ENABLED=true
+MAINTENANCE_WINDOWS=09:00-09:30,15:00-15:30,21:00-21:30
+MAINTENANCE_LEAD_MINUTES=5
+MAINTENANCE_UNLOAD_MODEL=true
+MAINTENANCE_DISCONNECT_QQ=false
+```
 
 ## 配置
 

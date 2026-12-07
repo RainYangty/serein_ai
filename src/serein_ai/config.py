@@ -272,7 +272,7 @@ class Settings(BaseSettings):
     maintenance_lead_minutes: int = 5
     maintenance_poll_seconds: float = 10.0
     maintenance_unload_model: bool = True
-    maintenance_disconnect_qq: bool = True
+    maintenance_disconnect_qq: bool = False
 
     # ---------- generic chat API (QQ_ADAPTER=api) ----------
     api_host: str = "127.0.0.1"
