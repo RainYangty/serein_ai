@@ -196,6 +196,8 @@ class Settings(BaseSettings):
     web_fetch_enabled: bool = True
     web_fetch_max_chars: int = 6000
     web_fetch_timeout_seconds: int = 10
+    # Roulette: delay between the jam line and the mute/judgment line.
+    roulette_jam_delay_seconds: int = 20
     # Randomly replay a past member message verbatim (no prefix/comment).
     replay_enabled: bool = False
     replay_min_minutes: int = 45

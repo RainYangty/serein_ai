@@ -17,6 +17,7 @@
 - Add a local read-only web dashboard for groups, recent messages, stickers and runtime status.
 - Fetch public URL text mentioned in @ messages and inject it as model context.
 - Read QQ Official quoted-message payloads (`message_type=103` / `ref_msg_idx`) and include the quoted text in the prompt.
+- Roulette: add a 1/10 empty-chamber miracle, and delay the jam mute/judgment by `ROULETTE_JAM_DELAY_SECONDS`.
 
 ## 0.2.0
 

@@ -1261,10 +1261,10 @@ class ChatEngine:
         await self._command_reply(message, "指令还没实现喵。")
 
     async def _roulette_start(self, message: ChatMessage, group: GroupState) -> None:
-        self._roulette[group.group_id] = {
-            "bullet": self._rng.randint(1, 6),
-            "position": 0,
-        }
+        # 10% chance the bullet was never loaded.  Use slot 7 so every
+        # normal shot (1-6) is safe and the sixth shot ends with the miracle.
+        bullet = 7 if self._rng.random() < 0.1 else self._rng.randint(1, 6)
+        self._roulette[group.group_id] = {"bullet": bullet, "position": 0}
         await self._command_reply(message, ROULETTE_INTRO)
 
     async def _roulette_fire(self, message: ChatMessage, group: GroupState) -> None:
@@ -1283,12 +1283,24 @@ class ChatEngine:
             # now is whether the firing shot triggers the special jam scene.
             if self._rng.random() < 0.2:
                 await self._command_reply(message, "呀？卡壳了？")
+                await asyncio.sleep(max(0, self.settings.roulette_jam_delay_seconds))
                 await self._command_reply(
                     message, await self._roulette_mute_text(message, group, "没人躲得过审判")
                 )
                 return
             text = ROULETTE_FIRE.format(nickname=message.nickname)
             await self._command_reply(message, await self._roulette_mute_text(message, group, text))
+            return
+        if position >= 6:
+            if state["bullet"] == 7:
+                self._roulette.pop(group.group_id, None)
+                self.stats["roulette"] += 1
+                await self._command_reply(message, "难道奇迹真的存在？！（6/6）")
+                return
+            # Should be unreachable for a valid 1-6 bullet, but never index
+            # past the safe lines.
+            self._roulette.pop(group.group_id, None)
+            await self._command_reply(message, "难道奇迹真的存在？！（6/6）")
             return
         await self._command_reply(message, ROULETTE_LINES[position - 1])
 

@@ -317,6 +317,7 @@ async def test_roulette_odds_follow_one_bullet_in_six_slots(settings):
 @pytest.mark.asyncio
 async def test_roulette_sixth_shot_can_jam_then_judge_and_mute(settings):
     settings.pure_chat = True
+    settings.roulette_jam_delay_seconds = 0
     store, llm, adapter, engine = await build_engine(settings, grant=False, full_mode=False)
     try:
         engine._roulette["g1"] = {"bullet": 6, "position": 5}
@@ -333,8 +334,40 @@ async def test_roulette_sixth_shot_can_jam_then_judge_and_mute(settings):
 
 
 @pytest.mark.asyncio
+async def test_roulette_forgot_bullet_ends_with_miracle(settings):
+    settings.pure_chat = True
+    store, llm, adapter, engine = await build_engine(settings, grant=False, full_mode=False)
+    try:
+        engine._roulette["g1"] = {"bullet": 7, "position": 5}
+        engine._rng.random = lambda: 0.99
+        await engine.handle_message(mention("开枪", mid="m1"))
+        assert adapter.sent[-1]["text"] == "难道奇迹真的存在？！（6/6）"
+        assert not adapter.mutes
+        assert "g1" not in engine._roulette
+    finally:
+        await engine.stop()
+        await llm.close()
+        await store.close()
+
+
+@pytest.mark.asyncio
+async def test_roulette_start_can_forget_bullet(settings):
+    settings.pure_chat = True
+    store, llm, adapter, engine = await build_engine(settings, grant=False, full_mode=False)
+    try:
+        engine._rng.random = lambda: 0.05
+        await engine.handle_message(mention("轮盘赌", mid="m2"))
+        assert engine._roulette["g1"]["bullet"] == 7
+    finally:
+        await engine.stop()
+        await llm.close()
+        await store.close()
+
+
+@pytest.mark.asyncio
 async def test_roulette_special_plot_can_trigger_on_early_bullet(settings):
     settings.pure_chat = True
+    settings.roulette_jam_delay_seconds = 0
     store, llm, adapter, engine = await build_engine(settings, grant=False, full_mode=False)
     try:
         # Bullet fixed in slot 2; shot 1 is safe, shot 2 fires and jams.
